@@ -22,12 +22,19 @@ function validate({ date, slot, value }: Record<string, unknown>) {
   }
 }
 
-readings.get('/', async (_req, res) => {
+readings.get('/', async (req, res) => {
+  const page = Number(req.query.page ?? 1)
+  const limit = Number(req.query.limit ?? 20)
+  if (!Number.isSafeInteger(page) || page < 1 || page > 10000000 ||
+      !Number.isInteger(limit) || limit < 1 || limit > 100) {
+    return res.status(400).json({ error: 'Choose a positive page and a limit from 1 to 100.' })
+  }
   const { rows } = await db.query(
-    `SELECT ${fields} FROM readings WHERE user_id = $1 ORDER BY day DESC, slot LIMIT 20`,
-    [res.locals.user.id],
+    `SELECT ${fields} FROM readings WHERE user_id = $1
+     ORDER BY day DESC, slot LIMIT $2 OFFSET $3`,
+    [res.locals.user.id, limit + 1, (page - 1) * limit],
   )
-  res.json({ readings: rows })
+  res.json({ readings: rows.slice(0, limit), page, limit, hasMore: rows.length > limit })
 })
 
 readings.param('id', (_req, res, next, id) => {

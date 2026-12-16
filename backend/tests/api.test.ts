@@ -70,6 +70,10 @@ test('concurrent writes cannot duplicate slots and edits respect occupied slots'
   }
   assert.match((await (await call('/readings', 'POST', reading)).json()).error, /4 readings/)
   assert.equal((await call('/readings/' + id, 'PUT', { ...reading, slot: 2 })).status, 409)
+  const last = await (await call('/readings?page=2&limit=2')).json()
+  assert.deepEqual(last.readings.map((r: { slot: number }) => r.slot), [2, 3])
+  assert.equal(last.hasMore, false)
+  assert.equal((await call('/readings?limit=-1')).status, 400)
 })
 
 test('reports cross January correctly, exclude later dates and refresh after edits and deletion', async () => {
