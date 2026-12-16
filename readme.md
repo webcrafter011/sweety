@@ -10,7 +10,9 @@ A blood glucose log built with React, TypeScript, Express and PostgreSQL. Patien
   </a>
 </video>
 
-[Watch the full demo in 1080p (MP4, 36 seconds)](docs/demo/sweety-demo.mp4)
+
+https://github.com/user-attachments/assets/3153f58b-57b1-45c9-a208-5da4b918b70c
+
 
 ## Website screenshots
 
