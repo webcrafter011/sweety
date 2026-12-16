@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler } from 'express'
 import { auth, requireUser } from './auth.js'
 import { readings } from './readings.js'
+import { reports } from './reports.js'
 
 export const app = express()
 app.disable('x-powered-by')
@@ -14,6 +15,7 @@ app.use('/api', (req, res, next) => {
 })
 app.use('/api', auth)
 app.use('/api/readings', requireUser, readings)
+app.get('/api/reports', requireUser, reports)
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error.status === 400 || error.status === 413) {
