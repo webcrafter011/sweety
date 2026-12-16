@@ -9,8 +9,14 @@ afterEach(() => {
 
 function editor() {
   const save = vi.fn()
-  render(<ReadingForm initial={{ date: '2026-01-01', slot: 2 }} today="2026-01-02"
-    onClose={vi.fn()} onSave={save} />)
+  render(
+    <ReadingForm
+      initial={{ date: '2026-01-01', slot: 2 }}
+      today="2026-01-02"
+      onClose={vi.fn()}
+      onSave={save}
+    />,
+  )
   return {
     save,
     submit: () => fireEvent.click(screen.getByText('Save reading')),
@@ -37,7 +43,8 @@ test('blocks missing, fractional, out-of-range and future readings before sendin
 })
 
 test('keeps the value after a duplicate and saves the corrected slot', async () => {
-  const request = vi.fn()
+  const request = vi
+    .fn()
     .mockResolvedValueOnce(Response.json({ error: 'Already recorded' }, { status: 409 }))
     .mockResolvedValueOnce(Response.json({ id: 'new' }, { status: 201 }))
   vi.stubGlobal('fetch', request)

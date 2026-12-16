@@ -18,11 +18,18 @@ auth.post('/register', async (req, res) => {
   if (typeof name !== 'string' || !name.trim() || name.length > 80 || name.includes('\0')) {
     return res.status(400).json({ error: 'Enter your name (up to 80 characters).' })
   }
-  if (typeof email !== 'string' || email.length > 254 || email.includes('\0') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  if (
+    typeof email !== 'string' ||
+    email.length > 254 ||
+    email.includes('\0') ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  ) {
     return res.status(400).json({ error: 'Enter a valid email address.' })
   }
   if (typeof password !== 'string' || password.length < 8 || bcrypt.truncates(password)) {
-    return res.status(400).json({ error: 'Use at least 8 characters and at most 72 bytes for your password.' })
+    return res
+      .status(400)
+      .json({ error: 'Use at least 8 characters and at most 72 bytes for your password.' })
   }
 
   const hash = await bcrypt.hash(password, 12)
@@ -36,11 +43,17 @@ auth.post('/register', async (req, res) => {
 
 auth.post('/login', async (req, res) => {
   const { email, password } = req.body
-  const { rows: [user] } = await db.query('SELECT id, password_hash FROM users WHERE email = $1', [
+  const {
+    rows: [user],
+  } = await db.query('SELECT id, password_hash FROM users WHERE email = $1', [
     typeof email === 'string' && !email.includes('\0') ? email.trim().toLowerCase() : '',
   ])
-  if (!user || typeof password !== 'string' || bcrypt.truncates(password) ||
-      !await bcrypt.compare(password, user.password_hash)) {
+  if (
+    !user ||
+    typeof password !== 'string' ||
+    bcrypt.truncates(password) ||
+    !(await bcrypt.compare(password, user.password_hash))
+  ) {
     return res.status(401).json({ error: 'Incorrect email or password.' })
   }
 
@@ -48,7 +61,9 @@ auth.post('/login', async (req, res) => {
   await db.query('DELETE FROM sessions WHERE expires_at <= now()')
   await db.query('INSERT INTO sessions (digest, user_id) VALUES ($1, $2)', [digest(token), user.id])
   res.cookie('sweety', token, {
-    httpOnly: true, sameSite: 'strict', secure: process.env.COOKIE_SECURE === 'true',
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: process.env.COOKIE_SECURE === 'true',
     maxAge: 7 * 86400000,
   })
   res.sendStatus(204)

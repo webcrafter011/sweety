@@ -8,6 +8,9 @@ export const timeZone = process.env.APP_TIMEZONE || 'Asia/Kolkata'
 
 export function today() {
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).format(new Date())
 }

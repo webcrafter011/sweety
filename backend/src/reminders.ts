@@ -20,15 +20,19 @@ export async function logReminders(day: string) {
 export async function startReminders(queueName = 'sweety-reminders') {
   const connection = { url: redisUrl }
   const queue = new Queue(queueName, { connection })
-  queue.on('error', error => console.error('Reminder scheduler:', error.message))
+  queue.on('error', (error) => console.error('Reminder scheduler:', error.message))
 
-  await queue.upsertJobScheduler('daily', { pattern: '0 21 * * *', tz: timeZone }, {
-    name: 'daily',
-    opts: { removeOnComplete: 7, removeOnFail: 7, attempts: 3 },
-  })
+  await queue.upsertJobScheduler(
+    'daily',
+    { pattern: '0 21 * * *', tz: timeZone },
+    {
+      name: 'daily',
+      opts: { removeOnComplete: 7, removeOnFail: 7, attempts: 3 },
+    },
+  )
 
   const worker = new Worker(queueName, () => logReminders(today()), { connection })
-  worker.on('error', error => console.error('Reminder worker:', error.message))
+  worker.on('error', (error) => console.error('Reminder worker:', error.message))
   worker.on('failed', (_job, error) => console.error('Reminder failed:', error.message))
   return { queue, worker }
 }

@@ -16,9 +16,10 @@ export function isId(id: unknown): id is string {
 
 care.get('/', async (_req, res) => {
   const { id, role } = res.locals.user
-  const query = role === 'doctor'
-    ? 'SELECT id, name FROM users JOIN assignments ON patient_id = id WHERE doctor_id = $1'
-    : 'SELECT id, name FROM users JOIN assignments ON doctor_id = id WHERE patient_id = $1'
+  const query =
+    role === 'doctor'
+      ? 'SELECT id, name FROM users JOIN assignments ON patient_id = id WHERE doctor_id = $1'
+      : 'SELECT id, name FROM users JOIN assignments ON doctor_id = id WHERE patient_id = $1'
   const { rows } = await db.query(query + ' ORDER BY name, id', [id])
   res.json(rows)
 })
@@ -41,9 +42,9 @@ care.post('/', patientOnly, async (req, res) => {
 
 care.delete('/:id', patientOnly, async (req, res) => {
   if (!isId(req.params.id)) return res.status(400).json({ error: 'Invalid doctor code.' })
-  await db.query(
-    'DELETE FROM assignments WHERE patient_id = $1 AND doctor_id = $2',
-    [res.locals.user.id, req.params.id],
-  )
+  await db.query('DELETE FROM assignments WHERE patient_id = $1 AND doctor_id = $2', [
+    res.locals.user.id,
+    req.params.id,
+  ])
   res.sendStatus(204)
 })

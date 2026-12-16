@@ -19,7 +19,10 @@ export async function invalidate(patientId: string) {
 // Keep one report bundle per patient. PostgreSQL rotates the version on every
 // mutation, so a slow request or a missed DEL cannot bring old results back.
 export async function cachedReport(
-  patientId: string, version: string, date: string, build: () => Promise<object>,
+  patientId: string,
+  version: string,
+  date: string,
+  build: () => Promise<object>,
 ) {
   const saved = await cache.get(key(patientId)).catch(() => null)
   if (saved) {

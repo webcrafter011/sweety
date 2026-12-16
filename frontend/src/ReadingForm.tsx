@@ -48,23 +48,56 @@ export default function ReadingForm({ initial, today, onSave, onClose }: Props) 
     <form noValidate onSubmit={submit} className="editor">
       <div className="row">
         <h2>{deleting ? 'Delete reading?' : editing ? 'Edit reading' : 'Add reading'}</h2>
-        <button type="button" className="icon" aria-label="Close" onClick={onClose} disabled={busy}><X /></button>
+        <button type="button" className="icon" aria-label="Close" onClick={onClose} disabled={busy}>
+          <X />
+        </button>
       </div>
-      {deleting ? <p>This will remove the reading from all reports.</p> : <>
-        <label>Date<input name="date" type="date" defaultValue={initial.date} max={today} /></label>
-        <label>Time slot
-          <select name="slot" defaultValue={initial.slot}>
-            {slots.map((slot, index) => <option key={slot} value={index}>{slot}</option>)}
-          </select>
-        </label>
-        <label>Glucose value (mg/dl)
-          <input type="number" inputMode="numeric" autoFocus name="value" placeholder="40 – 600" defaultValue={editing ? initial.value : ''} />
-        </label>
-      </>}
+      {deleting ? (
+        <p>This will remove the reading from all reports.</p>
+      ) : (
+        <>
+          <label>
+            Date
+            <input name="date" type="date" defaultValue={initial.date} max={today} />
+          </label>
+          <label>
+            Time slot
+            <select name="slot" defaultValue={initial.slot}>
+              {slots.map((slot, index) => (
+                <option key={slot} value={index}>
+                  {slot}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Glucose value (mg/dl)
+            <input
+              type="number"
+              inputMode="numeric"
+              autoFocus
+              name="value"
+              placeholder="40 – 600"
+              defaultValue={editing ? initial.value : ''}
+            />
+          </label>
+        </>
+      )}
       {error && <p role="alert">{error}</p>}
       <div className="row actions">
-        {editing && <button type="button" disabled={busy} className="danger"
-          onClick={() => { setDeleting(!deleting); setError('') }}>{deleting ? 'Cancel' : 'Delete'}</button>}
+        {editing && (
+          <button
+            type="button"
+            disabled={busy}
+            className="danger"
+            onClick={() => {
+              setDeleting(!deleting)
+              setError('')
+            }}
+          >
+            {deleting ? 'Cancel' : 'Delete'}
+          </button>
+        )}
         <button className={deleting ? 'primary remove' : 'primary'} disabled={busy}>
           {deleting ? 'Confirm delete' : 'Save reading'}
         </button>

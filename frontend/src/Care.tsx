@@ -13,14 +13,20 @@ function useConnections() {
   useEffect(() => {
     let active = true
     api<Connection[]>('/care')
-      .then(list => { if (active) setPeople(list) })
-      .catch(err => { if (active) setError(err.message) })
-    return () => { active = false }
+      .then((list) => {
+        if (active) setPeople(list)
+      })
+      .catch((err) => {
+        if (active) setError(err.message)
+      })
+    return () => {
+      active = false
+    }
   }, [refresh])
 
   function reload() {
     setError('')
-    setRefresh(n => n + 1)
+    setRefresh((n) => n + 1)
   }
 
   return { people, error, setError, reload }
@@ -30,7 +36,7 @@ export function DoctorView({ user }: { user: User }) {
   const { people, error, reload } = useConnections()
   const [selected, setSelected] = useState('')
   const [copyLabel, setCopyLabel] = useState('Copy')
-  const patient = people.find(p => p.id === selected) ?? people[0]
+  const patient = people.find((p) => p.id === selected) ?? people[0]
 
   async function copy() {
     try {
@@ -41,23 +47,40 @@ export function DoctorView({ user }: { user: User }) {
     }
   }
 
-  return <>
-    <section className="wrap panel care">
-      <div className="row">
-        <h2>Patient reports</h2>
-        <button onClick={reload}>Refresh list</button>
-      </div>
-      <p>Give patients your doctor code so they can share their reports.</p>
-      <div className="tools"><code>{user.id}</code><button onClick={copy}><Copy />{copyLabel}</button></div>
-      {error && <p role="alert">{error}</p>}
-      {patient ? <label>Viewing reports for
-        <select value={patient.id} onChange={event => setSelected(event.target.value)}>
-          {people.map(p => <option key={p.id} value={p.id}>{p.name} · {p.id.slice(0, 8)}</option>)}
-        </select>
-      </label> : <p>No patients have shared reports yet.</p>}
-    </section>
-    {patient && <Dashboard key={patient.id} user={user} patient={patient} />}
-  </>
+  return (
+    <>
+      <section className="wrap panel care">
+        <div className="row">
+          <h2>Patient reports</h2>
+          <button onClick={reload}>Refresh list</button>
+        </div>
+        <p>Give patients your doctor code so they can share their reports.</p>
+        <div className="tools">
+          <code>{user.id}</code>
+          <button onClick={copy}>
+            <Copy />
+            {copyLabel}
+          </button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        {patient ? (
+          <label>
+            Viewing reports for
+            <select value={patient.id} onChange={(event) => setSelected(event.target.value)}>
+              {people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} · {p.id.slice(0, 8)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <p>No patients have shared reports yet.</p>
+        )}
+      </section>
+      {patient && <Dashboard key={patient.id} user={user} patient={patient} />}
+    </>
+  )
 }
 
 export function Sharing() {
@@ -86,23 +109,40 @@ export function Sharing() {
     }
   }
 
-  return <>
-    <button onClick={() => dialog.current?.showModal()}><Users />Share reports</button>
-    <dialog ref={dialog} aria-label="Share reports">
-      <div className="row">
-        <h2>Share reports</h2>
-        <button className="icon" aria-label="Close" onClick={() => dialog.current?.close()}><X /></button>
-      </div>
-      <p>Only use a code from a doctor you trust. Sharing gives them read-only access to all your past and future reports until you remove them.</p>
-      <form onSubmit={share}>
-        <label>Doctor code<input name="code" required placeholder="Paste code" /></label>
-        <button className="primary">Share with doctor</button>
-      </form>
-      {error && <p role="alert">{error}</p>}
-      {people.map(person => <div className="row entry" key={person.id}>
-        <span>{person.name}</span>
-        <button className="danger" onClick={() => revoke(person.id)}>Remove</button>
-      </div>)}
-    </dialog>
-  </>
+  return (
+    <>
+      <button onClick={() => dialog.current?.showModal()}>
+        <Users />
+        Share reports
+      </button>
+      <dialog ref={dialog} aria-label="Share reports">
+        <div className="row">
+          <h2>Share reports</h2>
+          <button className="icon" aria-label="Close" onClick={() => dialog.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <p>
+          Only use a code from a doctor you trust. Sharing gives them read-only access to all your past
+          and future reports until you remove them.
+        </p>
+        <form onSubmit={share}>
+          <label>
+            Doctor code
+            <input name="code" required placeholder="Paste code" />
+          </label>
+          <button className="primary">Share with doctor</button>
+        </form>
+        {error && <p role="alert">{error}</p>}
+        {people.map((person) => (
+          <div className="row entry" key={person.id}>
+            <span>{person.name}</span>
+            <button className="danger" onClick={() => revoke(person.id)}>
+              Remove
+            </button>
+          </div>
+        ))}
+      </dialog>
+    </>
+  )
 }

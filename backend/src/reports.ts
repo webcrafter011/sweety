@@ -13,14 +13,16 @@ interface Reading {
 }
 
 function summary(from: string, to: string, readings: Reading[]) {
-  const values = readings.map(reading => reading.value)
+  const values = readings.map((reading) => reading.value)
   const count = values.length
   const sum = values.reduce((total, value) => total + value, 0)
   return {
-    from, to, count,
+    from,
+    to,
+    count,
     highest: count ? Math.max(...values) : null,
     lowest: count ? Math.min(...values) : null,
-    average: count ? Math.round(sum * 10 / count) / 10 : null,
+    average: count ? Math.round((sum * 10) / count) / 10 : null,
     readings,
   }
 }
@@ -39,9 +41,21 @@ export async function buildReports(userId: string, date: string) {
     [userId, previousStart, date],
   )
   return {
-    daily: summary(date, date, rows.filter(row => row.date === date)),
-    monthToDate: summary(start, date, rows.filter(row => row.date >= start)),
-    monthly: summary(previousStart, previousEnd, rows.filter(row => row.date < start)),
+    daily: summary(
+      date,
+      date,
+      rows.filter((row) => row.date === date),
+    ),
+    monthToDate: summary(
+      start,
+      date,
+      rows.filter((row) => row.date >= start),
+    ),
+    monthly: summary(
+      previousStart,
+      previousEnd,
+      rows.filter((row) => row.date < start),
+    ),
   }
 }
 
@@ -57,7 +71,8 @@ export const reports: RequestHandler = async (req, res) => {
   if (role === 'doctor') {
     const access = await db.query(
       `SELECT report_version FROM assignments JOIN users ON patient_id = users.id
-       WHERE patient_id = $1 AND doctor_id = $2`, [patientId, id],
+       WHERE patient_id = $1 AND doctor_id = $2`,
+      [patientId, id],
     )
     if (!access.rowCount) return res.status(403).json({ error: 'This report is not shared with you.' })
     version = access.rows[0].report_version

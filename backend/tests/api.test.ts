@@ -19,7 +19,7 @@ before(async () => {
   assert.equal(rows[0].name, schema)
   await initialize()
   server = app.listen(0, '127.0.0.1')
-  await new Promise(resolve => server.once('listening', resolve))
+  await new Promise((resolve) => server.once('listening', resolve))
   const address = server.address()
   assert(address && typeof address !== 'string')
   base = `http://127.0.0.1:${address.port}/api`
@@ -38,7 +38,9 @@ async function account(name: string, role = 'patient') {
 
   async function call(path: string, method = 'GET', body?: object) {
     return fetch(base + path, {
-      method, headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      method,
+      headers: { cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
     })
   }
 
@@ -84,8 +86,15 @@ test('only the patient can grant and revoke read-only report access', async () =
 test('rejects impossible dates, invalid slots, missing values and non-integers', async () => {
   const call = await account('validation')
   for (const invalid of [
-    { date: '2024-02-31' }, { date: '2999-01-01' }, { slot: 4 }, { slot: -1 },
-    { value: null }, { value: 39 }, { value: 601 }, { value: 40.5 }, { value: '99' },
+    { date: '2024-02-31' },
+    { date: '2999-01-01' },
+    { slot: 4 },
+    { slot: -1 },
+    { value: null },
+    { value: 39 },
+    { value: 601 },
+    { value: 40.5 },
+    { value: '99' },
   ]) {
     const response = await call('/readings', 'POST', { ...reading, ...invalid })
     assert.equal(response.status, 400, JSON.stringify(invalid))
@@ -94,16 +103,22 @@ test('rejects impossible dates, invalid slots, missing values and non-integers',
 
 test('concurrent writes cannot duplicate slots and edits respect occupied slots', async () => {
   const call = await account('slots')
-  const pair = await Promise.all([call('/readings', 'POST', reading), call('/readings', 'POST', reading)])
-  assert.deepEqual(pair.map(r => r.status).sort(), [201, 409])
-  const { id } = await pair.find(r => r.ok)!.json()
+  const pair = await Promise.all([
+    call('/readings', 'POST', reading),
+    call('/readings', 'POST', reading),
+  ])
+  assert.deepEqual(pair.map((r) => r.status).sort(), [201, 409])
+  const { id } = await pair.find((r) => r.ok)!.json()
   for (const slot of [1, 2, 3]) {
     assert.equal((await call('/readings', 'POST', { ...reading, slot })).status, 201)
   }
   assert.match((await (await call('/readings', 'POST', reading)).json()).error, /4 readings/)
   assert.equal((await call('/readings/' + id, 'PUT', { ...reading, slot: 2 })).status, 409)
   const last = await (await call('/readings?page=2&limit=2')).json()
-  assert.deepEqual(last.readings.map((r: { slot: number }) => r.slot), [2, 3])
+  assert.deepEqual(
+    last.readings.map((r: { slot: number }) => r.slot),
+    [2, 3],
+  )
   assert.equal(last.hasMore, false)
   assert.equal((await call('/readings?limit=-1')).status, 400)
 })
@@ -112,10 +127,15 @@ test('reports cross January correctly, exclude later dates and refresh after edi
   const call = await account('reports')
   const report = async () => (await call('/reports?date=2024-01-02')).json()
   assert.equal((await report()).daily.average, null)
-  for (const [date, value] of [['2023-12-31', 600], ['2024-01-01', 40], ['2024-01-03', 80]]) {
+  for (const [date, value] of [
+    ['2023-12-31', 600],
+    ['2024-01-01', 40],
+    ['2024-01-03', 80],
+  ]) {
     assert.equal((await call('/readings', 'POST', { ...reading, date, value })).status, 201)
   }
-  const path = '/readings/' + (await (await call('/readings', 'POST', { ...reading, slot: 1 })).json()).id
+  const path =
+    '/readings/' + (await (await call('/readings', 'POST', { ...reading, slot: 1 })).json()).id
   const updated = { ...reading, date: '2024-01-02', value: 111 }
   await call('/readings', 'POST', updated)
   await report()

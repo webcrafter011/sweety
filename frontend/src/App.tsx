@@ -21,7 +21,9 @@ export default function App() {
   }
 
   useEffect(() => {
-    function expired() { setUser(null) }
+    function expired() {
+      setUser(null)
+    }
     window.addEventListener('signed-out', expired)
     api<User>('/me').then(setUser).catch(expired)
     return () => window.removeEventListener('signed-out', expired)
@@ -32,23 +34,43 @@ export default function App() {
     document.documentElement.dataset.theme = localStorage.theme
   }, [dark])
 
-  return <>
-    <header>
-      <div className="wrap row">
-        <div className="brand"><img src="/favicon.svg" alt="" />Sweety</div>
-        <div className="tools">
-          {user?.role === 'patient' && <Sharing />}
-          <button className="icon" aria-label="Toggle theme" onClick={() => setDark(!dark)}>
-            {dark ? <Sun /> : <Moon />}
-          </button>
-          {user && <button className="logout" onClick={signOut}><LogOut /> Sign out</button>}
+  return (
+    <>
+      <header>
+        <div className="wrap row">
+          <div className="brand">
+            <img src="/favicon.svg" alt="" />
+            Sweety
+          </div>
+          <div className="tools">
+            {user?.role === 'patient' && <Sharing />}
+            <button className="icon" aria-label="Toggle theme" onClick={() => setDark(!dark)}>
+              {dark ? <Sun /> : <Moon />}
+            </button>
+            {user && (
+              <button className="logout" onClick={signOut}>
+                <LogOut /> Sign out
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-    </header>
-    {user && error && <p className="wrap" role="alert">Sign out failed. {error}</p>}
-    {user === undefined && <p className="loading">Loading…</p>}
-    {user === null && <Auth onLogin={account => { setError(''); setUser(account) }} />}
-    {user?.role === 'patient' && <Dashboard user={user} />}
-    {user?.role === 'doctor' && <DoctorView user={user} />}
-  </>
+      </header>
+      {user && error && (
+        <p className="wrap" role="alert">
+          Sign out failed. {error}
+        </p>
+      )}
+      {user === undefined && <p className="loading">Loading…</p>}
+      {user === null && (
+        <Auth
+          onLogin={(account) => {
+            setError('')
+            setUser(account)
+          }}
+        />
+      )}
+      {user?.role === 'patient' && <Dashboard user={user} />}
+      {user?.role === 'doctor' && <DoctorView user={user} />}
+    </>
+  )
 }

@@ -27,8 +27,14 @@ function validate({ date, slot, value }: Record<string, unknown>) {
 readings.get('/', async (req, res) => {
   const page = Number(req.query.page ?? 1)
   const limit = Number(req.query.limit ?? 20)
-  if (!Number.isSafeInteger(page) || page < 1 || page > 10000000 ||
-      !Number.isInteger(limit) || limit < 1 || limit > 100) {
+  if (
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    page > 10000000 ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 100
+  ) {
     return res.status(400).json({ error: 'Choose a positive page and a limit from 1 to 100.' })
   }
   const { rows } = await db.query(
@@ -73,19 +79,23 @@ async function save(req: Request, res: Response) {
     res.status(id ? 200 : 201).json(rows[0])
   } catch (err) {
     if (!(err instanceof Error && 'code' in err && err.code === '23505')) throw err
-    const { rows } = await db.query(
-      'SELECT slot FROM readings WHERE user_id = $1 AND day = $2', [userId, date],
-    )
+    const { rows } = await db.query('SELECT slot FROM readings WHERE user_id = $1 AND day = $2', [
+      userId,
+      date,
+    ])
     const full = rows.length === 4 && !id
     res.status(409).json({
-      error: full ? 'You can add only 4 readings per day.' : `Already recorded for ${slots[slot]} on this date.`,
+      error: full
+        ? 'You can add only 4 readings per day.'
+        : `Already recorded for ${slots[slot]} on this date.`,
     })
   }
 }
 
 readings.delete('/:id', async (req, res) => {
   const { rowCount } = await db.query('DELETE FROM readings WHERE user_id = $1 AND id = $2', [
-    res.locals.user.id, req.params.id,
+    res.locals.user.id,
+    req.params.id,
   ])
   if (!rowCount) return res.status(404).json({ error: 'Reading not found.' })
   await invalidate(res.locals.user.id)

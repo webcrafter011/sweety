@@ -27,7 +27,10 @@ export const slots = ['Morning (fasting)', 'After breakfast', 'After lunch', 'Af
 
 export function formatDate(date: string) {
   return new Date(date).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
   })
 }
 
