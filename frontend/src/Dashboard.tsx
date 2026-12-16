@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Activity, ArrowDown, ArrowUp, ChartNoAxesColumn, Coffee, Moon, Pencil, Plus, Sun, Sunrise } from 'lucide-react'
-import ReadingForm from './ReadingForm'
+import ReadingForm, { type Draft } from './ReadingForm'
 import Trend from './Trend'
-import { api, formatDate, slots, type Reading, type Report, type User } from './api'
+import { api, formatDate, slots, type Report, type User } from './api'
 
 const periods = { daily: 'Daily', monthToDate: 'Month to date', monthly: 'Previous month' }
 type Period = keyof typeof periods
@@ -36,7 +36,7 @@ export default function Dashboard({ user, patient }: Props) {
   const [period, setPeriod] = useState<Period>('daily')
   const [reports, setReports] = useState<Reports>()
   const [error, setError] = useState('')
-  const [draft, setDraft] = useState<Partial<Reading>>()
+  const [draft, setDraft] = useState<Draft>()
   const [revision, setRevision] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -46,7 +46,11 @@ export default function Dashboard({ user, patient }: Props) {
     if (patient) query.set('patientId', patient.id)
     api<Reports>('/reports?' + query)
       .then(data => { if (active) setReports(data) })
-      .catch(err => { if (active) setError(err.message) })
+      .catch(err => {
+        if (!active) return
+        setReports(undefined)
+        setError(err.message)
+      })
     return () => { active = false }
   }, [date, revision, patient])
 
@@ -57,7 +61,7 @@ export default function Dashboard({ user, patient }: Props) {
     setRevision(n => n + 1)
   }
 
-  function edit(reading: Partial<Reading>) {
+  function edit(reading: Draft) {
     setDraft(reading)
     dialog.current?.showModal()
   }
@@ -89,7 +93,8 @@ export default function Dashboard({ user, patient }: Props) {
           </div>
           {report && <span>{formatDate(report.from)}{period !== 'daily' && ' – ' + formatDate(report.to)}</span>}
         </div>
-        {report ? <Summary report={report} /> : <p role="status">{error || 'Loading report…'}</p>}
+        {report ? <Summary report={report} /> :
+          <p role="status">{error || 'Loading report…'} {error && <button onClick={() => reload(date)}>Retry</button>}</p>}
         {report && period !== 'daily' && <Trend report={report} />}
       </div>
       {report && <section className="panel readings">

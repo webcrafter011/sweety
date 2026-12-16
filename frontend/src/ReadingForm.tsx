@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { api, slots, type Reading } from './api'
 
+export type Draft = Reading | Pick<Reading, 'date' | 'slot'>
+
 interface Props {
-  initial: Partial<Reading>
+  initial: Draft
   today: string
   onSave: (date: string) => void
   onClose: () => void
@@ -13,7 +15,8 @@ export default function ReadingForm({ initial, today, onSave, onClose }: Props) 
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const path = initial.id ? '/readings/' + initial.id : '/readings'
+  const editing = 'id' in initial
+  const path = editing ? '/readings/' + initial.id : '/readings'
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,8 +36,8 @@ export default function ReadingForm({ initial, today, onSave, onClose }: Props) 
     setBusy(true)
     try {
       if (deleting) await api(path, 'DELETE')
-      else await api(path, initial.id ? 'PUT' : 'POST', { date, slot, value })
-      onSave(deleting ? initial.date! : date)
+      else await api(path, editing ? 'PUT' : 'POST', { date, slot, value })
+      onSave(deleting ? initial.date : date)
     } catch (err) {
       setError((err as Error).message)
       setBusy(false)
@@ -44,7 +47,7 @@ export default function ReadingForm({ initial, today, onSave, onClose }: Props) 
   return (
     <form noValidate onSubmit={submit} className="editor">
       <div className="row">
-        <h2>{deleting ? 'Delete reading?' : initial.id ? 'Edit reading' : 'Add reading'}</h2>
+        <h2>{deleting ? 'Delete reading?' : editing ? 'Edit reading' : 'Add reading'}</h2>
         <button type="button" className="icon" aria-label="Close" onClick={onClose} disabled={busy}><X /></button>
       </div>
       {deleting ? <p>This will remove the reading from all reports.</p> : <>
@@ -55,12 +58,12 @@ export default function ReadingForm({ initial, today, onSave, onClose }: Props) 
           </select>
         </label>
         <label>Glucose value (mg/dl)
-          <input type="number" inputMode="numeric" autoFocus name="value" placeholder="40 – 600" defaultValue={initial.value} />
+          <input type="number" inputMode="numeric" autoFocus name="value" placeholder="40 – 600" defaultValue={editing ? initial.value : ''} />
         </label>
       </>}
       {error && <p role="alert">{error}</p>}
       <div className="row actions">
-        {initial.id && <button type="button" disabled={busy} className="danger"
+        {editing && <button type="button" disabled={busy} className="danger"
           onClick={() => { setDeleting(!deleting); setError('') }}>{deleting ? 'Cancel' : 'Delete'}</button>}
         <button className={deleting ? 'primary remove' : 'primary'} disabled={busy}>
           {deleting ? 'Confirm delete' : 'Save reading'}
