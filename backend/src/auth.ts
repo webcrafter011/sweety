@@ -15,10 +15,10 @@ auth.post('/register', async (req, res) => {
   if (role !== 'patient' && role !== 'doctor') {
     return res.status(400).json({ error: 'Select patient or doctor.' })
   }
-  if (typeof name !== 'string' || !name.trim() || name.length > 80) {
+  if (typeof name !== 'string' || !name.trim() || name.length > 80 || name.includes('\0')) {
     return res.status(400).json({ error: 'Enter your name (up to 80 characters).' })
   }
-  if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  if (typeof email !== 'string' || email.length > 254 || email.includes('\0') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     return res.status(400).json({ error: 'Enter a valid email address.' })
   }
   if (typeof password !== 'string' || password.length < 8 || bcrypt.truncates(password)) {
@@ -36,8 +36,8 @@ auth.post('/register', async (req, res) => {
 
 auth.post('/login', async (req, res) => {
   const { email, password } = req.body
-  const { rows: [user] } = await db.query('SELECT * FROM users WHERE email = $1', [
-    typeof email === 'string' ? email.trim().toLowerCase() : '',
+  const { rows: [user] } = await db.query('SELECT id, password_hash FROM users WHERE email = $1', [
+    typeof email === 'string' && !email.includes('\0') ? email.trim().toLowerCase() : '',
   ])
   if (!user || typeof password !== 'string' || bcrypt.truncates(password) ||
       !await bcrypt.compare(password, user.password_hash)) {

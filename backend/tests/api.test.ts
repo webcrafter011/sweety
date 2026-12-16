@@ -51,6 +51,19 @@ async function account(name: string, role = 'patient') {
 
 const reading = { date: '2024-01-01', slot: 0, value: 100 }
 
+test('normalizes emails, rejects duplicate registrations and never sends back a password hash', async () => {
+  const call = await account('login')
+  const email = 'LOGIN@' + domain
+  const credentials = { email, name: 'login', password: randomUUID() }
+  const profile = await (await call('/me')).json()
+  assert.equal(profile.email, email.toLowerCase())
+  assert.equal('password_hash' in profile, false)
+  assert.equal((await call('/register', 'POST', credentials)).status, 409)
+  assert.equal((await call('/login', 'POST', credentials)).status, 401)
+  const { rows } = await db.query('SELECT password_hash FROM users WHERE id = $1', [profile.id])
+  assert.match(rows[0].password_hash, /^\$2[ab]\$/)
+})
+
 test('only the patient can grant and revoke read-only report access', async () => {
   const patient = await account('patient')
   const doctor = await account('doctor', 'doctor')

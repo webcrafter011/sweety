@@ -23,8 +23,12 @@ export async function cachedReport(
 ) {
   const saved = await cache.get(key(patientId)).catch(() => null)
   if (saved) {
-    const entry = JSON.parse(saved)
-    if (entry.version === version && entry.date === date) return entry.report
+    try {
+      const entry = JSON.parse(saved)
+      if (entry.version === version && entry.date === date) return entry.report
+    } catch {
+      // Replace an unreadable cache entry with a fresh report below.
+    }
   }
 
   const report = await build()

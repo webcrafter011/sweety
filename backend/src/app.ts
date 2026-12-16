@@ -9,7 +9,7 @@ app.disable('x-powered-by')
 app.use(express.json({ limit: '8kb' }))
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store')
-  if (['POST', 'PUT'].includes(req.method) && !req.body) {
+  if (['POST', 'PUT'].includes(req.method) && req.path !== '/logout' && !req.body) {
     return res.status(400).json({ error: 'A JSON body is required.' })
   }
   next()
