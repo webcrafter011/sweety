@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { Server } from 'node:http'
 import { app } from '../src/app.js'
 import { db, initialize } from '../src/config/db.js'
+import { cache } from '../src/cache.js'
 
 const schema = 'sweety_test_' + randomUUID().replaceAll('-', '')
 process.env.PGOPTIONS = '-c search_path=' + schema
@@ -26,6 +27,7 @@ before(async () => {
 
 after(async () => {
   server?.close()
+  cache.disconnect()
   await db.query('DROP SCHEMA IF EXISTS ' + schema + ' CASCADE')
   await db.end()
 })

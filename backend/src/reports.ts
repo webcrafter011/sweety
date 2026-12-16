@@ -3,6 +3,7 @@ import { db } from './config/db.js'
 import { today } from './config/env.js'
 import { validDate } from './readings.js'
 import { isId } from './care.js'
+import { cachedReport } from './cache.js'
 
 interface Reading {
   id: string
@@ -51,12 +52,15 @@ export const reports: RequestHandler = async (req, res) => {
   }
   const { id, role } = res.locals.user
   const patientId = role === 'doctor' ? req.query.patientId : id
+  let version = res.locals.user.report_version
   if (!isId(patientId)) return res.status(400).json({ error: 'Select a patient.' })
   if (role === 'doctor') {
     const access = await db.query(
-      'SELECT 1 FROM assignments WHERE patient_id = $1 AND doctor_id = $2', [patientId, id],
+      `SELECT report_version FROM assignments JOIN users ON patient_id = users.id
+       WHERE patient_id = $1 AND doctor_id = $2`, [patientId, id],
     )
     if (!access.rowCount) return res.status(403).json({ error: 'This report is not shared with you.' })
+    version = access.rows[0].report_version
   }
-  res.json(await buildReports(patientId, date))
+  res.json(await cachedReport(patientId, version, date, () => buildReports(patientId, date)))
 }

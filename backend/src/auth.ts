@@ -59,7 +59,7 @@ export const requireUser: RequestHandler = async (req, res, next) => {
   if (token) {
     res.locals.digest = digest(token)
     const { rows } = await db.query(
-      `SELECT id, name, email, role FROM users JOIN sessions ON users.id = sessions.user_id
+      `SELECT id, name, email, role, report_version FROM users JOIN sessions ON users.id = sessions.user_id
        WHERE digest = $1 AND expires_at > now()`,
       [res.locals.digest],
     )
@@ -69,7 +69,10 @@ export const requireUser: RequestHandler = async (req, res, next) => {
   next()
 }
 
-auth.get('/me', requireUser, (_req, res) => res.json({ ...res.locals.user, today: today() }))
+auth.get('/me', requireUser, (_req, res) => {
+  const { id, name, email, role } = res.locals.user
+  res.json({ id, name, email, role, today: today() })
+})
 
 auth.post('/logout', requireUser, async (_req, res) => {
   await db.query('DELETE FROM sessions WHERE digest = $1', [res.locals.digest])

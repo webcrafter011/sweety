@@ -30,3 +30,16 @@ CREATE TABLE IF NOT EXISTS assignments (
   CHECK (patient_id <> doctor_id)
 );
 CREATE INDEX IF NOT EXISTS doctor_assignments ON assignments (doctor_id);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS report_version uuid NOT NULL DEFAULT gen_random_uuid();
+
+CREATE OR REPLACE FUNCTION refresh_report_version() RETURNS trigger AS $$
+BEGIN
+  UPDATE users SET report_version = gen_random_uuid() WHERE id = COALESCE(NEW.user_id, OLD.user_id);
+  RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE TRIGGER reading_changed
+AFTER INSERT OR UPDATE OR DELETE ON readings
+FOR EACH ROW EXECUTE FUNCTION refresh_report_version();

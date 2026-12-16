@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express'
 import { db } from './config/db.js'
 import { today } from './config/env.js'
 import { isId } from './care.js'
+import { invalidate } from './cache.js'
 
 export const readings = Router()
 const slots = ['Morning (fasting)', 'After breakfast', 'After lunch', 'After dinner']
@@ -68,6 +69,7 @@ async function save(req: Request, res: Response) {
           [userId, date, slot, value],
         )
     if (!rows.length) return res.status(404).json({ error: 'Reading not found.' })
+    await invalidate(userId)
     res.status(id ? 200 : 201).json(rows[0])
   } catch (err) {
     if (!(err instanceof Error && 'code' in err && err.code === '23505')) throw err
@@ -86,5 +88,6 @@ readings.delete('/:id', async (req, res) => {
     res.locals.user.id, req.params.id,
   ])
   if (!rowCount) return res.status(404).json({ error: 'Reading not found.' })
+  await invalidate(res.locals.user.id)
   res.sendStatus(204)
 })
