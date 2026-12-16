@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import { db } from './config/db.js'
 import { today } from './config/env.js'
+import { isId } from './care.js'
 
 export const readings = Router()
 const slots = ['Morning (fasting)', 'After breakfast', 'After lunch', 'After dinner']
@@ -38,7 +39,7 @@ readings.get('/', async (req, res) => {
 })
 
 readings.param('id', (_req, res, next, id) => {
-  if (!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id)) {
+  if (!isId(id)) {
     return res.status(400).json({ error: 'Invalid reading ID.' })
   }
   next()

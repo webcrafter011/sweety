@@ -11,7 +11,10 @@ function digest(token: string) {
 }
 
 auth.post('/register', async (req, res) => {
-  const { name, email, password } = req.body
+  const { name, email, password, role = 'patient' } = req.body
+  if (role !== 'patient' && role !== 'doctor') {
+    return res.status(400).json({ error: 'Select patient or doctor.' })
+  }
   if (typeof name !== 'string' || !name.trim() || name.length > 80) {
     return res.status(400).json({ error: 'Enter your name (up to 80 characters).' })
   }
@@ -24,8 +27,8 @@ auth.post('/register', async (req, res) => {
 
   const hash = await bcrypt.hash(password, 12)
   const account = await db.query(
-    'INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
-    [name.trim(), email.trim().toLowerCase(), hash],
+    'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING',
+    [name.trim(), email.trim().toLowerCase(), hash, role],
   )
   if (!account.rowCount) return res.status(409).json({ error: 'This email is already registered.' })
   res.sendStatus(201)
@@ -56,7 +59,7 @@ export const requireUser: RequestHandler = async (req, res, next) => {
   if (token) {
     res.locals.digest = digest(token)
     const { rows } = await db.query(
-      `SELECT id, name, email FROM users JOIN sessions ON users.id = sessions.user_id
+      `SELECT id, name, email, role FROM users JOIN sessions ON users.id = sessions.user_id
        WHERE digest = $1 AND expires_at > now()`,
       [res.locals.digest],
     )

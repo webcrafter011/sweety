@@ -2,6 +2,7 @@ import express, { type ErrorRequestHandler } from 'express'
 import { auth, requireUser } from './auth.js'
 import { readings } from './readings.js'
 import { reports } from './reports.js'
+import { care, patientOnly } from './care.js'
 
 export const app = express()
 app.disable('x-powered-by')
@@ -14,7 +15,8 @@ app.use('/api', (req, res, next) => {
   next()
 })
 app.use('/api', auth)
-app.use('/api/readings', requireUser, readings)
+app.use('/api/care', requireUser, care)
+app.use('/api/readings', requireUser, patientOnly, readings)
 app.get('/api/reports', requireUser, reports)
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {

@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express'
 import { db } from './config/db.js'
 import { today } from './config/env.js'
 import { validDate } from './readings.js'
+import { isId } from './care.js'
 
 interface Reading {
   id: string
@@ -48,5 +49,14 @@ export const reports: RequestHandler = async (req, res) => {
   if (!validDate(date) || date > today()) {
     return res.status(400).json({ error: 'Choose a valid date up to today.' })
   }
-  res.json(await buildReports(res.locals.user.id, date))
+  const { id, role } = res.locals.user
+  const patientId = role === 'doctor' ? req.query.patientId : id
+  if (!isId(patientId)) return res.status(400).json({ error: 'Select a patient.' })
+  if (role === 'doctor') {
+    const access = await db.query(
+      'SELECT 1 FROM assignments WHERE patient_id = $1 AND doctor_id = $2', [patientId, id],
+    )
+    if (!access.rowCount) return res.status(403).json({ error: 'This report is not shared with you.' })
+  }
+  res.json(await buildReports(patientId, date))
 }

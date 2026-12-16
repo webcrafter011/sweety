@@ -30,9 +30,9 @@ after(async () => {
   await db.end()
 })
 
-async function account(name: string) {
+async function account(name: string, role = 'patient') {
   let cookie = ''
-  const credentials = { name, email: name + '@' + domain, password: randomUUID() }
+  const credentials = { name, role, email: name + '@' + domain, password: randomUUID() }
 
   async function call(path: string, method = 'GET', body?: object) {
     return fetch(base + path, {
@@ -48,6 +48,23 @@ async function account(name: string) {
 }
 
 const reading = { date: '2024-01-01', slot: 0, value: 100 }
+
+test('only the patient can grant and revoke read-only report access', async () => {
+  const patient = await account('patient')
+  const doctor = await account('doctor', 'doctor')
+  const patientId = (await (await patient('/me')).json()).id
+  const doctorId = (await (await doctor('/me')).json()).id
+  const path = '/reports?date=' + reading.date + '&patientId=' + patientId
+  await patient('/readings', 'POST', reading)
+  assert.equal((await doctor(path)).status, 403)
+  assert.equal((await doctor('/care', 'POST', { doctorId })).status, 403)
+  assert.equal((await patient('/care', 'POST', { doctorId })).status, 204)
+  assert.equal((await (await doctor('/care')).json())[0].id, patientId)
+  assert.equal((await (await doctor(path)).json()).daily.count, 1)
+  assert.equal((await doctor('/readings', 'POST', reading)).status, 403)
+  await patient('/care/' + doctorId, 'DELETE')
+  assert.equal((await doctor(path)).status, 403)
+})
 
 test('rejects impossible dates, invalid slots, missing values and non-integers', async () => {
   const call = await account('validation')
