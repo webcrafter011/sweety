@@ -2,6 +2,8 @@
 
 A blood glucose log built with React, TypeScript, Express and PostgreSQL. Patients can enter up to four readings a day, compare reports, and share them with a doctor. Redis caches reports. A separate BullMQ worker logs reminders.
 
+**[Open Sweety ↗](https://sweety-green-seven.vercel.app/)**
+
 ## Demo
 
 <video controls playsinline width="100%" preload="metadata" src="docs/demo/sweety-demo.mp4">
