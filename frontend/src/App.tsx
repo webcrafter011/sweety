@@ -39,7 +39,7 @@ export default function App() {
       <header>
         <div className="wrap row">
           <div className="brand">
-            <img src="/favicon.svg" alt="" />
+            <img src="/logo.svg" alt="" />
             Sweety
           </div>
           <div className="tools">
