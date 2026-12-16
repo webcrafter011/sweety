@@ -1,0 +1,24 @@
+import express, { type ErrorRequestHandler } from 'express'
+import { auth } from './auth.js'
+
+export const app = express()
+app.disable('x-powered-by')
+app.use(express.json({ limit: '8kb' }))
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  if (['POST', 'PUT'].includes(req.method) && !req.body) {
+    return res.status(400).json({ error: 'A JSON body is required.' })
+  }
+  next()
+})
+app.use('/api', auth)
+
+const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
+  if (error.status === 400 || error.status === 413) {
+    return res.status(error.status).json({ error: 'Invalid request body.' })
+  }
+  console.error('Request failed', error.code || error.name)
+  res.status(500).json({ error: 'Something went wrong. Please try again.' })
+}
+
+app.use(handleError)
