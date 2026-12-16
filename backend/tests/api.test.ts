@@ -5,15 +5,17 @@ import type { Server } from 'node:http'
 import { app } from '../src/app.js'
 import { db, initialize } from '../src/config/db.js'
 
-if (!process.env.DATABASE_URL?.endsWith('_test')) {
-  throw new Error('Set DATABASE_URL to a dedicated database ending in _test.')
-}
+const schema = 'sweety_test_' + randomUUID().replaceAll('-', '')
+process.env.PGOPTIONS = '-c search_path=' + schema
 
 let server: Server
 let base: string
 const domain = randomUUID() + '.test'
 
 before(async () => {
+  await db.query('CREATE SCHEMA ' + schema)
+  const { rows } = await db.query('SELECT current_schema() AS name')
+  assert.equal(rows[0].name, schema)
   await initialize()
   server = app.listen(0, '127.0.0.1')
   await new Promise(resolve => server.once('listening', resolve))
@@ -24,7 +26,7 @@ before(async () => {
 
 after(async () => {
   server?.close()
-  await db.query('DELETE FROM users WHERE email LIKE $1', ['%@' + domain])
+  await db.query('DROP SCHEMA IF EXISTS ' + schema + ' CASCADE')
   await db.end()
 })
 
