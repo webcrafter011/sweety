@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { LogOut, Moon, Sun } from 'lucide-react'
 import Auth from './Auth'
 import Dashboard from './Dashboard'
+import { DoctorView, Sharing } from './Care'
 import { api, type User } from './api'
 import './App.css'
 
@@ -26,6 +27,7 @@ export default function App() {
       <div className="wrap row">
         <div className="brand"><img src="/favicon.svg" alt="" />Sweety</div>
         <div className="tools">
+          {user?.role === 'patient' && <Sharing />}
           <button className="icon" aria-label="Toggle theme" onClick={() => setDark(!dark)}>
             {dark ? <Sun /> : <Moon />}
           </button>
@@ -37,6 +39,7 @@ export default function App() {
       </div>
     </header>
     {user === undefined ? <p className="loading">Loading…</p> :
-      user ? <Dashboard user={user} /> : <Auth onLogin={setUser} />}
+      !user ? <Auth onLogin={setUser} /> :
+      user.role === 'doctor' ? <DoctorView user={user} /> : <Dashboard user={user} />}
   </>
 }

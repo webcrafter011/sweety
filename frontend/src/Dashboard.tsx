@@ -26,7 +26,12 @@ function Summary({ report }: { report: Report }) {
   )
 }
 
-export default function Dashboard({ user }: { user: User }) {
+interface Props {
+  user: User
+  patient?: Pick<User, 'id' | 'name'>
+}
+
+export default function Dashboard({ user, patient }: Props) {
   const [date, setDate] = useState(user.today)
   const [period, setPeriod] = useState<Period>('daily')
   const [reports, setReports] = useState<Reports>()
@@ -37,11 +42,13 @@ export default function Dashboard({ user }: { user: User }) {
 
   useEffect(() => {
     let active = true
-    api<Reports>('/reports?date=' + date)
+    const query = new URLSearchParams({ date })
+    if (patient) query.set('patientId', patient.id)
+    api<Reports>('/reports?' + query)
       .then(data => { if (active) setReports(data) })
       .catch(err => { if (active) setError(err.message) })
     return () => { active = false }
-  }, [date, revision])
+  }, [date, revision, patient])
 
   function reload(day: string) {
     setError('')
@@ -64,14 +71,14 @@ export default function Dashboard({ user }: { user: User }) {
       <div className="row heading">
         <div>
           <div className="eyebrow">Glucose overview</div>
-          <h1>Hello, <em>{user.name.split(' ')[0]}</em></h1>
+          <h1>{patient ? patient.name : <>Hello, <em>{user.name.split(' ')[0]}</em></>}</h1>
         </div>
         <div className="tools">
           <input aria-label="Report date" type="date" max={user.today} value={date}
             onChange={event => { if (event.target.validity.valid && event.target.value) reload(event.target.value) }} />
-          <button className="primary" onClick={() => edit({ date, slot: Math.max(nextSlot, 0) })}>
+          {!patient && <button className="primary" onClick={() => edit({ date, slot: Math.max(nextSlot, 0) })}>
             <Plus /> Add reading
-          </button>
+          </button>}
         </div>
       </div>
       <div className="panel overview">
@@ -98,10 +105,11 @@ export default function Dashboard({ user }: { user: User }) {
             <span><Icon />{slot}</span>
             <div className="tools">
               {record && <span><b>{record.value}</b> mg/dl</span>}
-              <button className="icon" aria-label={(record ? 'Edit ' : 'Add ') + slot}
+              {patient && !record && '—'}
+              {!patient && <button className="icon" aria-label={(record ? 'Edit ' : 'Add ') + slot}
                 onClick={() => edit(record ?? { date, slot: index })}>
                 {record ? <Pencil /> : <Plus />}
-              </button>
+              </button>}
             </div>
           </div>
         }) : report.readings.map(record =>

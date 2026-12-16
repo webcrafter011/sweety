@@ -1,4 +1,5 @@
 export interface User {
+  role: 'patient' | 'doctor'
   name: string
   email: string
   id: string

@@ -73,6 +73,12 @@ export default function Auth({ onLogin }: { onLogin: (user: User) => void }) {
             </button>
           </span>
         </label>
+        {register && <label>Account type
+          <select name="role">
+            <option value="patient">Patient · track my glucose</option>
+            <option value="doctor">Doctor · view shared reports</option>
+          </select>
+        </label>}
         {error && <p role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{register ? 'Create account' : 'Sign in'} <ArrowRight /></button>
         <div className="switch">
