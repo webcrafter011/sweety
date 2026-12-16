@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Activity, ArrowDown, ArrowUp, ChartNoAxesColumn, Coffee, Moon, Pencil, Plus, Sun, Sunrise } from 'lucide-react'
 import ReadingForm from './ReadingForm'
+import Trend from './Trend'
 import { api, formatDate, slots, type Reading, type Report, type User } from './api'
 
 const periods = { daily: 'Daily', monthToDate: 'Month to date', monthly: 'Previous month' }
@@ -82,6 +83,7 @@ export default function Dashboard({ user }: { user: User }) {
           {report && <span>{formatDate(report.from)}{period !== 'daily' && ' – ' + formatDate(report.to)}</span>}
         </div>
         {report ? <Summary report={report} /> : <p role="status">{error || 'Loading report…'}</p>}
+        {report && period !== 'daily' && <Trend report={report} />}
       </div>
       {report && <section className="panel readings">
         <div className="row">
