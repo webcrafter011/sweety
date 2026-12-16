@@ -1,0 +1,54 @@
+x-sweety: &sweety
+  build: .
+  environment:
+    PGHOST: postgres
+    PGUSER: sweety
+    PGDATABASE: sweety
+    PGPASSWORD: ${SWEETY_DB_PASSWORD:?Set SWEETY_DB_PASSWORD for the optional Docker database}
+    REDIS_URL: redis://redis:6379
+    APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sweety
+      POSTGRES_USER: sweety
+      POSTGRES_PASSWORD: ${SWEETY_DB_PASSWORD:?Set SWEETY_DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sweety"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  app:
+    <<: *sweety
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      retries: 12
+
+  worker:
+    <<: *sweety
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

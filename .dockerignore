@@ -1,0 +1,15 @@
+**
+!frontend/
+!backend/
+!frontend/src/**
+!frontend/public/**
+!frontend/index.html
+!frontend/package.json
+!frontend/pnpm-lock.yaml
+!frontend/tsconfig*.json
+!frontend/vite.config.ts
+!backend/src/**
+!backend/schema.sql
+!backend/package.json
+!backend/pnpm-lock.yaml
+!backend/tsconfig*.json
