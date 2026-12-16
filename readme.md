@@ -2,6 +2,41 @@
 
 A blood glucose log built with React, TypeScript, Express and PostgreSQL. Patients can enter up to four readings a day, compare reports, and share them with a doctor. Redis caches reports. A separate BullMQ worker logs reminders.
 
+## Demo
+
+<video controls playsinline width="100%" preload="metadata" src="docs/demo/sweety-demo.mp4">
+  <a href="docs/demo/sweety-demo.mp4">
+    <img src="docs/demo/sweety-demo.webp" alt="Sweety demo showing how to log a reading, review trends and share a report with a doctor">
+  </a>
+</video>
+
+[Watch the full demo in 1080p (MP4, 36 seconds)](docs/demo/sweety-demo.mp4)
+
+## Website screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/screenshots/sign-in.png"><img src="docs/screenshots/sign-in.png" alt="Sweety sign-in page with email and password fields"></a>
+      Sign in
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/screenshots/daily-summary.png"><img src="docs/screenshots/daily-summary.png" alt="All four daily readings logged with an average of 115 mg/dl"></a>
+      Daily summary
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/screenshots/monthly-trend.png"><img src="docs/screenshots/monthly-trend.png" alt="Glucose trend across 58 readings from December 1 to 16"></a>
+      Month-to-date trend
+    </td>
+    <td align="center">
+      <a href="docs/screenshots/doctor-view.png"><img src="docs/screenshots/doctor-view.png" alt="Doctor’s read-only view of the shared glucose report in dark mode"></a>
+      Doctor’s view
+    </td>
+  </tr>
+</table>
+
 ## Run locally
 
 Use Node.js 22.13+ or 24, pnpm 10, PostgreSQL 14+ and Redis 7+. The default setup uses PostgreSQL on Windows and Redis in Ubuntu WSL. Docker is optional.
