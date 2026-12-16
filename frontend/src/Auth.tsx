@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { api, type User } from './api'
+import CursorTrail from './CursorTrail'
 
 function Illustration() {
   return (
@@ -66,6 +67,7 @@ export default function Auth({ onLogin }: { onLogin: (user: User) => void }) {
 
   return (
     <main className="welcome wrap">
+      <CursorTrail />
       <section className="intro">
         <div className="eyebrow">Blood glucose tracker</div>
         <h1>
